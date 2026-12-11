@@ -1,0 +1,35 @@
+name: PR Build and Package Verification
+
+on:
+  pull_request:
+    branches:
+      - main
+
+jobs:
+  build-package:
+    name: Build Package & SHA-256
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Read version and build archive
+        id: build
+        run: |
+          VERSION=$(tr -d '[:space:]' < VERSION)
+          PKG_NAME="yshev-${VERSION}.tar.gz"
+          mkdir -p dist
+          tar -czf "dist/${PKG_NAME}" src/ README.md LICENSE VERSION CHANGELOG.md
+          cd dist
+          sha256sum "${PKG_NAME}" > "${PKG_NAME}.sha256"
+          echo "pkg_name=${PKG_NAME}" >> "$GITHUB_OUTPUT"
+
+      - name: Upload package and SHA-256 artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: yshev-pr-package
+          path: |
+            dist/*.tar.gz
+            dist/*.sha256
+          retention-days: 7

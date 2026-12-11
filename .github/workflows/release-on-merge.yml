@@ -1,0 +1,67 @@
+name: Release on Merge to Main
+
+on:
+  push:
+    branches:
+      - main
+    paths-ignore:
+      - "README.md"
+      - "LICENSE"
+      - "CONTRIBUTING.md"
+      - "CODE_OF_CONDUCT.md"
+      - "SECURITY.md"
+      - ".github/ISSUE_TEMPLATE/**"
+      - ".github/PULL_REQUEST_TEMPLATE.md"
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    name: Build, Tag & Publish Release
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Extract version and changelog notes
+        id: meta
+        run: |
+          VERSION=$(tr -d '[:space:]' < VERSION)
+          echo "version=${VERSION}" >> "$GITHUB_OUTPUT"
+
+          NOTES=$(awk -v ver="$VERSION" '
+            $0 ~ "^## \\[" ver "\\]" { found=1; next }
+            found && /^## \[/ { exit }
+            found { print }
+          ' CHANGELOG.md)
+
+          if [ -z "$NOTES" ]; then
+            NOTES="Release v${VERSION}"
+          fi
+
+          {
+            echo "notes<<EOF"
+            echo "$NOTES"
+            echo "EOF"
+          } >> "$GITHUB_OUTPUT"
+
+      - name: Build release package and SHA-256
+        run: |
+          VERSION="${{ steps.meta.outputs.version }}"
+          PKG_NAME="yshev-${VERSION}.tar.gz"
+          mkdir -p dist
+          tar -czf "dist/${PKG_NAME}" src/ README.md LICENSE VERSION CHANGELOG.md
+          cd dist
+          sha256sum "${PKG_NAME}" > "${PKG_NAME}.sha256"
+
+      - name: Run composite release action
+        uses: ./.github/actions/create-release
+        with:
+          version: ${{ steps.meta.outputs.version }}
+          release_notes: ${{ steps.meta.outputs.notes }}
+          files: "dist/*.tar.gz dist/*.sha256"
+          token: ${{ secrets.GITHUB_TOKEN }}  

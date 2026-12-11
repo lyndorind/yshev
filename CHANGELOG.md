@@ -1,14 +1,22 @@
 ﻿# Changelog
 
-Усі помітні зміни в цьому проєкті будуть задокументовані у цьому файлі.
-Формат базується на [Keep a Changelog](https://keepachangelog.com/uk/1.0.0/).
+All notable changes to this project will be documented in this file.
+
+The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
+and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
+
+## [1.1.0] - 2026-12-11
+
 ### Added
-- Базові файли спільноти (Community Health Files): LICENSE, CONTRIBUTING.md, CODE_OF_CONDUCT.md, SECURITY.md.
-- Структурований журнал змін CHANGELOG.md.
+- Додано CI-воркфлоу перевірки збірки та генерації SHA-256 хеш-суми для Pull Request.
+- Реалізовано композитний GitHub Action для створення Git-тегу та релізу.
+- Налаштовано CD-воркфлоу автоматичної публікації релізу при злитті у гілку `main`.
 
 ## [1.0.0] - 2026-12-11
+
 ### Added
-- Ініціалізація репозиторію yshev у межах організації shevchyk-edu.
-- Шаблони для Issue (bug_report.md, feature_request.md) та Pull Request (PULL_REQUEST_TEMPLATE.md).
+- Створено базову структуру репозиторію `yshev` та шаблони для Issue і Pull Requests.
+- Додано базові файли спільноти: `LICENSE`, `CONTRIBUTING.md`, `CODE_OF_CONDUCT.md`, `SECURITY.md`.
+- Додано структурований журнал змін `CHANGELOG.md`.
